@@ -29,6 +29,33 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  async function fetchPokemon() {
+    const cleanQuery = query.trim().toLowerCase();
+    if (!cleanQuery) {
+      setError("Vpiši ime ali številko Pokémona.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(cleanQuery)}`
+      );
+      if (!response.ok) {
+        throw new Error("Pokémona s tem imenom ali ID-jem ni bilo mogoče najti.");
+      }
+      const data: PokemonData = await response.json();
+      setPokemon(data);
+    } catch (err) {
+      setPokemon(null);
+      setError(err instanceof Error ? err.message : "Prišlo je do napake pri nalaganju.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Pokédex</Text>
@@ -39,8 +66,9 @@ export default function App() {
           value={query}
           onChangeText={setQuery}
           autoCapitalize="none"
+          onSubmitEditing={fetchPokemon}
         />
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity style={styles.button} onPress={fetchPokemon}>
           <Text style={styles.buttonText}>Poišči</Text>
         </TouchableOpacity>
       </View>
