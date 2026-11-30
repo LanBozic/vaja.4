@@ -83,26 +83,27 @@ export default function App() {
       {error && <Text style={styles.error}>{error}</Text>}
 
       {pokemon && !loading && (
-        <View>
-          <Text>
+        <View style={styles.card}>
+          <Text style={styles.name}>
             #{pokemon.id} {pokemon.name.toUpperCase()}
           </Text>
 
           {imageUrl && (
             <Image
               source={{ uri: imageUrl }}
+              style={styles.image}
               resizeMode="contain"
             />
           )}
 
-          <Text>
+          <Text style={styles.subtitle}>
             Tip:{" "}
             {pokemon.types.map((item) => item.type.name).join(", ")}
           </Text>
 
-          <View>
+          <View style={styles.statsBox}>
             {pokemon.stats.slice(0, 3).map((s) => (
-              <Text key={s.stat.name}>
+              <Text key={s.stat.name} style={styles.statText}>
                 {s.stat.name}: {s.base_stat}
               </Text>
             ))}
@@ -156,5 +157,35 @@ const styles = StyleSheet.create({
   error: {
     color: "#b42318",
     marginTop: 8,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 20,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  name: {
+    fontSize: 20,
+    fontWeight: "700",
+    marginBottom: 8,
+  },
+  image: {
+    width: 180,
+    height: 180,
+    marginVertical: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    fontWeight: "500",
+    marginTop: 4,
+  },
+  statsBox: {
+    marginTop: 12,
+    width: "100%",
+    gap: 4,
+  },
+  statText: {
+    fontSize: 14,
   },
 });
