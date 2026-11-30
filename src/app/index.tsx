@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Image,
+  RefreshControl,
   StyleSheet,
   Text,
   TextInput,
@@ -24,11 +26,41 @@ interface PokemonData {
   stats: { base_stat: number; stat: { name: string } }[];
 }
 
+interface PokemonListItem {
+  id: number;
+  name: string;
+  image: string;
+}
+
 export default function App() {
   const [query, setQuery] = useState("");
+  const [pokemonList, setPokemonList] = useState<PokemonListItem[]>([]);
   const [pokemon, setPokemon] = useState<PokemonData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function loadList(isRefresh = false) {
+    isRefresh ? setRefreshing(true) : setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("https://pokeapi.co/api/v2/pokemon?limit=1351");
+      if (!res.ok) throw new Error("Seznama ni bilo mogoče naložiti.");
+      const data: { results: { name: string; url: string }[] } = await res.json();
+      setPokemonList(
+        data.results.map((_, i) => ({
+          id: i + 1,
+          name: data.results[i].name,
+          image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i + 1}.png`,
+        }))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Prišlo je do napake pri nalaganju.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }
 
   async function fetchPokemon() {
     const cleanQuery = query.trim().toLowerCase();
@@ -57,6 +89,10 @@ export default function App() {
     }
   }
 
+  useEffect(() => {
+    loadList();
+  }, []);
+
   const imageUrl =
     pokemon?.sprites.other?.["official-artwork"]?.front_default ||
     pokemon?.sprites.front_default ||
@@ -79,8 +115,15 @@ export default function App() {
         </TouchableOpacity>
       </View>
 
-      {loading && <ActivityIndicator size="large" style={styles.loader} />}
-      {error && <Text style={styles.error}>{error}</Text>}
+      {loading && !refreshing && <ActivityIndicator size="large" style={styles.loader} />}
+      {error && (
+        <View style={styles.errorBox}>
+          <Text style={styles.error}>{error}</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={() => loadList()}>
+            <Text style={styles.buttonText}>Poskusi znova</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {pokemon && !loading && (
         <View style={styles.card}>
@@ -97,8 +140,7 @@ export default function App() {
           )}
 
           <Text style={styles.subtitle}>
-            Tip:{" "}
-            {pokemon.types.map((item) => item.type.name).join(", ")}
+            Tip: {pokemon.types.map((item) => item.type.name).join(", ")}
           </Text>
 
           <View style={styles.statsBox}>
@@ -109,6 +151,24 @@ export default function App() {
             ))}
           </View>
         </View>
+      )}
+
+      {!loading && (
+        <FlatList
+          data={pokemonList}
+          keyExtractor={(item) => String(item.id)}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={() => loadList(true)} />
+          }
+          renderItem={({ item }) => (
+            <View style={styles.row}>
+              <Image source={{ uri: item.image }} style={styles.rowImg} resizeMode="contain" />
+              <Text style={styles.rowText}>
+                #{item.id} {item.name.toUpperCase()}
+              </Text>
+            </View>
+          )}
+        />
       )}
     </View>
   );
@@ -154,9 +214,36 @@ const styles = StyleSheet.create({
   loader: {
     marginTop: 24,
   },
+  errorBox: {
+    marginTop: 8,
+    gap: 8,
+  },
   error: {
     color: "#b42318",
+  },
+  retryBtn: {
+    backgroundColor: "#333",
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    alignSelf: "flex-start",
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    padding: 10,
     marginTop: 8,
+    gap: 12,
+  },
+  rowImg: {
+    width: 48,
+    height: 48,
+  },
+  rowText: {
+    fontSize: 15,
+    fontWeight: "600",
   },
   card: {
     backgroundColor: "#fff",
