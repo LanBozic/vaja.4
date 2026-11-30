@@ -94,6 +94,19 @@ export default function App() {
               resizeMode="contain"
             />
           )}
+
+          <Text>
+            Tip:{" "}
+            {pokemon.types.map((item) => item.type.name).join(", ")}
+          </Text>
+
+          <View>
+            {pokemon.stats.slice(0, 3).map((s) => (
+              <Text key={s.stat.name}>
+                {s.stat.name}: {s.base_stat}
+              </Text>
+            ))}
+          </View>
         </View>
       )}
     </View>
