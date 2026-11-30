@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   TextInput,
@@ -7,8 +8,26 @@ import {
   View,
 } from "react-native";
 
+interface PokemonData {
+  id: number;
+  name: string;
+  sprites: {
+    front_default: string | null;
+    other?: {
+      "official-artwork"?: {
+        front_default: string | null;
+      };
+    };
+  };
+  types: { type: { name: string } }[];
+  stats: { base_stat: number; stat: { name: string } }[];
+}
+
 export default function App() {
   const [query, setQuery] = useState("");
+  const [pokemon, setPokemon] = useState<PokemonData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <View style={styles.container}>
@@ -25,22 +44,11 @@ export default function App() {
           <Text style={styles.buttonText}>Poišči</Text>
         </TouchableOpacity>
       </View>
+
+      {loading && <ActivityIndicator size="large" style={styles.loader} />}
+      {error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
-}
-interface PokemonData {
-  id: number;
-  name: string;
-  sprites: {
-    front_default: string | null;
-    other?: {
-      "official-artwork"?: {
-        front_default: string | null;
-      };
-    };
-  };
-  types: { type: { name: string } }[];
-  stats: { base_stat: number; stat: { name: string } }[];
 }
 
 const styles = StyleSheet.create({
@@ -79,5 +87,12 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "#fff",
     fontWeight: "600",
+  },
+  loader: {
+    marginTop: 24,
+  },
+  error: {
+    color: "#b42318",
+    marginTop: 8,
   },
 });
