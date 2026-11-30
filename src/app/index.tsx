@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -56,6 +57,11 @@ export default function App() {
     }
   }
 
+  const imageUrl =
+    pokemon?.sprites.other?.["official-artwork"]?.front_default ||
+    pokemon?.sprites.front_default ||
+    null;
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Pokédex</Text>
@@ -75,6 +81,21 @@ export default function App() {
 
       {loading && <ActivityIndicator size="large" style={styles.loader} />}
       {error && <Text style={styles.error}>{error}</Text>}
+
+      {pokemon && !loading && (
+        <View>
+          <Text>
+            #{pokemon.id} {pokemon.name.toUpperCase()}
+          </Text>
+
+          {imageUrl && (
+            <Image
+              source={{ uri: imageUrl }}
+              resizeMode="contain"
+            />
+          )}
+        </View>
+      )}
     </View>
   );
 }
